@@ -66,7 +66,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
             final isPlaying = state is PlayerPlaying;
             final repeatMode = state is PlayerPlaying
                 ? state.repeatMode
-                : (state is PlayerPaused ? state.repeatMode : RepeatMode.off);
+                : (state is PlayerPaused ? state.repeatMode : PlayerRepeatMode.off);
 
             final isShuffleEnabled = state is PlayerPlaying
                 ? state.isShuffleEnabled
@@ -96,7 +96,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
     Duration position,
     Duration duration,
     bool isPlaying,
-    RepeatMode repeatMode,
+    PlayerRepeatMode repeatMode,
     bool isShuffleEnabled, {
     bool isLoading = false,
   }) {
@@ -236,7 +236,7 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
     Duration position,
     Duration duration,
     bool isPlaying,
-    RepeatMode repeatMode,
+    PlayerRepeatMode repeatMode,
     bool isShuffleEnabled, {
     bool isLoading = false,
   }) {
@@ -520,10 +520,10 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
                 ),
                 IconButton(
                   icon: Icon(
-                    repeatMode == RepeatMode.one
+                    repeatMode == PlayerRepeatMode.one
                         ? Icons.repeat_one_rounded
                         : Icons.repeat_rounded,
-                    color: repeatMode != RepeatMode.off
+                    color: repeatMode != PlayerRepeatMode.off
                         ? (isDark
                               ? AppTheme.darkPrimary
                               : AppTheme.lightPrimary)

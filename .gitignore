@@ -48,3 +48,6 @@ app.*.map.json
 /node_modules
 /.env
 env
+
+# local Postgres server log
+logfile

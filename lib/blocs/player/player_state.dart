@@ -29,7 +29,7 @@ class PlayerPlaying extends PlayerState {
   final int currentIndex;
   final Duration position;
   final Duration duration;
-  final RepeatMode repeatMode;
+  final PlayerRepeatMode repeatMode;
   final bool isShuffleEnabled;
   final double volume;
 
@@ -62,7 +62,7 @@ class PlayerPlaying extends PlayerState {
     int? currentIndex,
     Duration? position,
     Duration? duration,
-    RepeatMode? repeatMode,
+    PlayerRepeatMode? repeatMode,
     bool? isShuffleEnabled,
     double? volume,
   }) {
@@ -85,7 +85,7 @@ class PlayerPaused extends PlayerState {
   final int currentIndex;
   final Duration position;
   final Duration duration;
-  final RepeatMode repeatMode;
+  final PlayerRepeatMode repeatMode;
   final bool isShuffleEnabled;
   final double volume;
 
@@ -118,7 +118,7 @@ class PlayerPaused extends PlayerState {
     int? currentIndex,
     Duration? position,
     Duration? duration,
-    RepeatMode? repeatMode,
+    PlayerRepeatMode? repeatMode,
     bool? isShuffleEnabled,
     double? volume,
   }) {

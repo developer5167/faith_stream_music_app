@@ -5,14 +5,14 @@ import 'package:permission_handler/permission_handler.dart';
 import '../models/song.dart';
 import '../repositories/stream_repository.dart';
 
-enum RepeatMode { off, one, all }
+enum PlayerRepeatMode { off, one, all }
 
 class AudioPlayerService {
   final StreamRepository _streamRepository;
   final AudioPlayer _player = AudioPlayer();
   List<Song> _playlist = [];
   int _currentIndex = 0;
-  RepeatMode _repeatMode = RepeatMode.off;
+  PlayerRepeatMode _repeatMode = PlayerRepeatMode.off;
   bool _isShuffleEnabled = false;
   List<int> _shuffleIndices = [];
 
@@ -26,7 +26,7 @@ class AudioPlayerService {
           _player.currentIndex! < _playlist.length)
       ? _playlist[_player.currentIndex!]
       : null;
-  RepeatMode get repeatMode => _repeatMode;
+  PlayerRepeatMode get repeatMode => _repeatMode;
   bool get isShuffleEnabled => _isShuffleEnabled;
 
   // Streams
@@ -189,16 +189,16 @@ class AudioPlayerService {
 
   void toggleRepeatMode() {
     switch (_repeatMode) {
-      case RepeatMode.off:
-        _repeatMode = RepeatMode.all;
+      case PlayerRepeatMode.off:
+        _repeatMode = PlayerRepeatMode.all;
         _player.setLoopMode(LoopMode.all);
         break;
-      case RepeatMode.all:
-        _repeatMode = RepeatMode.one;
+      case PlayerRepeatMode.all:
+        _repeatMode = PlayerRepeatMode.one;
         _player.setLoopMode(LoopMode.one);
         break;
-      case RepeatMode.one:
-        _repeatMode = RepeatMode.off;
+      case PlayerRepeatMode.one:
+        _repeatMode = PlayerRepeatMode.off;
         _player.setLoopMode(LoopMode.off);
         break;
     }

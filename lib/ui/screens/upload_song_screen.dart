@@ -327,7 +327,7 @@ class _UploadSongScreenState extends State<UploadSongScreen> {
         _currentUploadStep = 'Creating song record...';
       });
 
-      final song = await songService.createSong(
+      await songService.createSong(
         title: _titleController.text.trim(),
         language: _selectedLanguage,
         genre: _selectedGenre,

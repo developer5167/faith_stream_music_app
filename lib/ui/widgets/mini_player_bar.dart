@@ -30,14 +30,14 @@ class MiniPlayerBar extends StatelessWidget {
                     ? state.song
                     : (state as PlayerPaused).song);
           final position = state is PlayerPlaying
-              ? (state as PlayerPlaying).position
+              ? state.position
               : (state is PlayerPaused
-                    ? (state as PlayerPaused).position
+                    ? state.position
                     : Duration.zero); // Default to zero for loading
           final duration = state is PlayerPlaying
-              ? (state as PlayerPlaying).duration
+              ? state.duration
               : (state is PlayerPaused
-                    ? (state as PlayerPaused).duration
+                    ? state.duration
                     : Duration.zero); // Default to zero for loading
           final isPlaying = state is PlayerPlaying;
           final isLoading = state is PlayerLoading;
