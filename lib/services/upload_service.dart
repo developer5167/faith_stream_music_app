@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:dio/dio.dart';
 import 'api_client.dart';
 
@@ -80,27 +79,29 @@ class UploadService {
         resourceId: resourceId,
       );
 
-      final uploadUrl = urlData['uploadUrl'] as String;
+      final upload = urlData['upload'] as Map<String, dynamic>;
+      final uploadUrl = upload['url'] as String;
+      final fields = Map<String, dynamic>.from(upload['fields'] as Map);
       final publicUrl = urlData['publicUrl'] as String;
 
-      // Upload file to S3
-      final file = File(filePath);
-      final fileBytes = await file.readAsBytes();
-      final fileLength = fileBytes.length;
+      // Presigned POST: S3 enforces the size limit and content type from the
+      // signed policy. Policy fields first, the file last (S3 requirement).
+      final formData = FormData.fromMap({
+        ...fields,
+        'file': await MultipartFile.fromFile(
+          filePath,
+          filename: fileName,
+          contentType: DioMediaType.parse(contentType),
+        ),
+      });
 
       final dio = Dio();
-      await dio.put(
+      await dio.post(
         uploadUrl,
-        data: fileBytes,
+        data: formData,
         options: Options(
-          headers: {
-            'Content-Type': contentType,
-            'Content-Length': fileLength.toString(),
-            'Content-Disposition': 'inline',
-          },
-          // Don't follow redirects for S3 presigned URLs
           followRedirects: false,
-          validateStatus: (status) => status! < 400,
+          validateStatus: (status) => status != null && status < 400,
         ),
         onSendProgress: (sent, total) {
           if (onProgress != null && total != -1) {
