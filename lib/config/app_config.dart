@@ -1,9 +1,11 @@
 class AppConfig {
-  // API Configuration
-  // static const String baseUrl = 'http://KCSs-MacBook-Pro.local:9000/api';
-  // static const String baseUrl = 'http://192.168.15.165:9000/api';
-  static const String baseUrl =
-      'https://api.faithstream.sotersystems.in/api'; // live
+  // API Configuration. Production by default; for a local backend:
+  //   flutter run --dart-define=API_BASE_URL=http://192.168.x.x:9000/api
+  // (plain http only works in debug builds; release builds require https)
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://api.faithstream.sotersystems.in/api',
+  );
 
   // Endpoints (without /api prefix since it's in baseUrl)
   static const String authEndpoint = '/auth';
