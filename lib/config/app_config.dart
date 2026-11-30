@@ -9,6 +9,12 @@ class AppConfig {
   );
   static const bool isProduction = environment == 'prod';
 
+  /// Push topic for this build. Staging and production share a Firebase
+  /// project, so staging broadcasts go to staging_* topics (the backend
+  /// uses the same names, see faithstream-backend src/config/appEnv.js).
+  static String topic(String name, [String env = environment]) =>
+      env == 'prod' ? name : '${env}_$name';
+
   // Versioned API (the backend also answers at /api for older builds).
   // Plain http only works in debug builds; release builds require https.
   static const String baseUrl = String.fromEnvironment(

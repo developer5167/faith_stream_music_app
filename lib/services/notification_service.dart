@@ -2,6 +2,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart';
 import 'api_client.dart';
+import '../config/app_config.dart';
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -67,12 +68,19 @@ class NotificationService {
 
   Future<void> _subscribeToPlatformUpdateTopic() async {
     try {
-      final String topic = defaultTargetPlatform == TargetPlatform.android
+      final String name = defaultTargetPlatform == TargetPlatform.android
           ? 'android_app_update'
           : 'ios_app_update';
+      final String topic = AppConfig.topic(name);
 
       debugPrint('Subscribing to app update topic: $topic');
       await _messaging.subscribeToTopic(topic);
+      // A staging build installed over the store app (same app id) keeps
+      // its subscriptions: drop the other environments' topics.
+      for (final env in ['prod', 'staging', 'dev']) {
+        final other = AppConfig.topic(name, env);
+        if (other != topic) await _messaging.unsubscribeFromTopic(other);
+      }
     } catch (e) {
       debugPrint('Failed to subscribe to update topic: $e');
     }

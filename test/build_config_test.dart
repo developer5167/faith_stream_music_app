@@ -31,4 +31,13 @@ void main() {
     expect(AppConfig.isProduction, isTrue);
     expect(AppConfig.baseUrl, load('prod')['API_BASE_URL']);
   });
+
+  test('push topics match the backend: prod unprefixed, others prefixed', () {
+    expect(AppConfig.topic('android_app_update'), 'android_app_update');
+    expect(
+      AppConfig.topic('android_app_update', 'staging'),
+      'staging_android_app_update',
+    );
+    expect(AppConfig.topic('ios_app_update', 'dev'), 'dev_ios_app_update');
+  });
 }
