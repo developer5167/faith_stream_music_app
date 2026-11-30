@@ -1,3 +1,4 @@
+import '../utils/exceptions.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:audio_service/audio_service.dart';
@@ -90,48 +91,26 @@ class AudioPlayerService {
   }
 
   Future<void> _loadAndPlay(Song song) async {
-    if (song.audioUrl == null) {
-      throw Exception('Song audio URL is null');
-    }
-
     try {
-      // Create a playlist of audio sources for lock screen skip controls
-      final List<AudioSource> audioSources = await Future.wait(_playlist.map((s) async {
-        // Offline downloaded song check
-        if (s.audioUrl != null && s.audioUrl!.startsWith('file://')) {
-          return AudioSource.uri(
-            Uri.parse(s.audioUrl!),
-            tag: MediaItem(
-              id: s.id,
-              title: s.title,
-              artist: s.displayArtist,
-              artUri: s.coverImageUrl != null ? Uri.parse(s.coverImageUrl!) : null,
-            ),
-          );
+      // Each song plays from a URL the API signs (it enforces the free-tier
+      // limit and starts play counting), or from a downloaded file. Queued
+      // songs that can't be played right now are dropped from the queue;
+      // the chosen song must play, else its reason is the error.
+      final sources = await Future.wait(_playlist.map(_sourceFor));
+      final List<Song> playable = [];
+      final List<AudioSource> audioSources = [];
+      for (var i = 0; i < _playlist.length; i++) {
+        final s = _playlist[i];
+        final source = sources[i];
+        if (source.$1 != null) {
+          playable.add(s);
+          audioSources.add(source.$1!);
+        } else if (s.id == song.id) {
+          throw AppException(source.$2 ?? 'Audio not available');
         }
-
-        String finalUrl = '';
-        try {
-          final res = await _streamRepository.getStreamUrl(s.id);
-          if (res.success && res.data != null) {
-            finalUrl = res.data!;
-          }
-        } catch (_) {}
-        
-        if (finalUrl.isEmpty) {
-           finalUrl = s.audioUrl ?? '';
-        }
-
-        return AudioSource.uri(
-          Uri.parse(finalUrl),
-          tag: MediaItem(
-            id: s.id,
-            title: s.title,
-            artist: s.displayArtist,
-            artUri: s.coverImageUrl != null ? Uri.parse(s.coverImageUrl!) : null,
-          ),
-        );
-      }));
+      }
+      _playlist = playable;
+      _currentIndex = playable.indexWhere((s) => s.id == song.id);
 
       // Use ConcatenatingAudioSource for queue support
       final playlist = ConcatenatingAudioSource(children: audioSources);
@@ -149,6 +128,24 @@ class AudioPlayerService {
       print('Error loading song: $e');
       rethrow;
     }
+  }
+
+  /// (source, null) when playable, else (null, reason).
+  Future<(AudioSource?, String?)> _sourceFor(Song s) async {
+    final tag = MediaItem(
+      id: s.id,
+      title: s.title,
+      artist: s.displayArtist,
+      artUri: s.coverImageUrl != null ? Uri.parse(s.coverImageUrl!) : null,
+    );
+    if (s.audioUrl != null && s.audioUrl!.startsWith('file://')) {
+      return (AudioSource.uri(Uri.parse(s.audioUrl!), tag: tag), null);
+    }
+    final res = await _streamRepository.getStreamUrl(s.id);
+    if (res.success && res.data != null) {
+      return (AudioSource.uri(Uri.parse(res.data!), tag: tag), null);
+    }
+    return (null, res.message);
   }
 
   Future<void> play() async {
@@ -216,14 +213,14 @@ class AudioPlayerService {
     if (_player.audioSource is ConcatenatingAudioSource) {
       String finalUrl = '';
       try {
-         final res = await _streamRepository.getStreamUrl(song.id);
-         if (res.success && res.data != null) {
-            finalUrl = res.data!;
-         }
+        final res = await _streamRepository.getStreamUrl(song.id);
+        if (res.success && res.data != null) {
+          finalUrl = res.data!;
+        }
       } catch (_) {}
 
       if (finalUrl.isEmpty) {
-         finalUrl = song.audioUrl ?? '';
+        finalUrl = song.audioUrl ?? '';
       }
 
       final source = AudioSource.uri(
@@ -232,7 +229,9 @@ class AudioPlayerService {
           id: song.id,
           title: song.title,
           artist: song.displayArtist,
-          artUri: song.coverImageUrl != null ? Uri.parse(song.coverImageUrl!) : null,
+          artUri: song.coverImageUrl != null
+              ? Uri.parse(song.coverImageUrl!)
+              : null,
         ),
       );
 

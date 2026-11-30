@@ -74,15 +74,16 @@ void main() async {
     const secureStorage = FlutterSecureStorage();
     final storageService = StorageService(secureStorage, prefs);
 
-    // Download Service depends on StorageService
-    final downloadService = DownloadService(storageService);
+    final apiClient = ApiClient(storageService);
+    final streamRepository = StreamRepository(apiClient);
+
+    // Downloads: local storage + signed download links from the API
+    final downloadService = DownloadService(storageService, streamRepository);
     await downloadService.init();
     debugPrint('✅ Hive & DownloadService initialized');
 
-    final apiClient = ApiClient(storageService);
     final authRepository = AuthRepository(apiClient);
     final homeRepository = HomeRepository(apiClient);
-    final streamRepository = StreamRepository(apiClient);
     final libraryRepository = LibraryRepository(apiClient);
     final userRepository = UserRepository(apiClient);
     final audioPlayerService = AudioPlayerService(streamRepository);

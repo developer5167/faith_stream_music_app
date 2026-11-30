@@ -1,3 +1,4 @@
+import '../utils/exceptions.dart';
 import 'dart:async';
 import '../services/api_client.dart';
 import '../utils/api_response.dart';
@@ -44,22 +45,28 @@ class StreamRepository {
     }
   }
 
-  /// Get stream URL for a song (requires subscription)
-  Future<ApiResponse<String>> getStreamUrl(String songId) async {
+  /// Playable URL for a song (signed file or HLS playlist). Free users get a
+  /// limited number of plays per song per day; the error message is then
+  /// the server's reason, e.g. DAILY_LIMIT_REACHED.
+  Future<ApiResponse<String>> getStreamUrl(String songId) =>
+      _signedUrl('/stream/$songId/url');
+
+  /// Short-lived link to download a song for offline use (subscribers only).
+  Future<ApiResponse<String>> getDownloadUrl(String songId) =>
+      _signedUrl('/stream/$songId/download-url');
+
+  Future<ApiResponse<String>> _signedUrl(String path) async {
     try {
-      final response = await _apiClient.get('/stream/$songId/url');
-
-      final streamUrl = response.data['streamUrl'] as String?;
-      if (streamUrl == null) {
-        return ApiResponse.error(message: 'Stream URL not found');
+      final response = await _apiClient.get(path);
+      final url = response.data['url'] as String?;
+      if (url == null || url.isEmpty) {
+        return ApiResponse.error(message: 'Audio not available');
       }
-
-      return ApiResponse.success(
-        data: streamUrl,
-        message: 'Stream URL retrieved successfully',
-      );
+      return ApiResponse.success(data: url, message: 'OK');
+    } on AppException catch (e) {
+      return ApiResponse.error(message: e.message);
     } catch (e) {
-      return ApiResponse.error(message: 'Failed to get stream URL: $e');
+      return ApiResponse.error(message: 'Audio not available: $e');
     }
   }
 

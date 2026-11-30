@@ -4,6 +4,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import '../models/song.dart';
 import 'storage_service.dart';
+import '../repositories/stream_repository.dart';
 
 part 'download_service.g.dart';
 
@@ -71,8 +72,9 @@ class DownloadService {
   late Box<DownloadedSong> _box;
   final _dio = Dio();
   final StorageService _storageService;
+  final StreamRepository _streamRepository;
 
-  DownloadService(this._storageService);
+  DownloadService(this._storageService, this._streamRepository);
 
   String get _currentUserId =>
       _storageService.getUser()?.id.toString() ?? 'anonymous';
@@ -106,8 +108,10 @@ class DownloadService {
     Song song, {
     required void Function(double progress) onProgress,
   }) async {
-    if (song.audioUrl == null) return false;
     if (isDownloaded(song.id)) return true;
+    // Signed, short-lived link; the server checks the subscription.
+    final link = await _streamRepository.getDownloadUrl(song.id);
+    if (!link.success || link.data == null) return false;
 
     try {
       final dir = await getApplicationDocumentsDirectory();
@@ -119,7 +123,7 @@ class DownloadService {
       // ── Download audio ─────────────────────────────────────────────────
       final audioPath = '${songsDir.path}/${song.id}.mp3';
       await _dio.download(
-        song.audioUrl!,
+        link.data!,
         audioPath,
         onReceiveProgress: (received, total) {
           if (total > 0) {
