@@ -1,13 +1,22 @@
 class AppConfig {
-  // API Configuration. Production by default; for a local backend:
-  //   flutter run --dart-define=API_BASE_URL=http://192.168.x.x:9000/api
-  // (plain http only works in debug builds; release builds require https)
+  // Build environment, set from config/<env>.json:
+  //   flutter run   --dart-define-from-file=config/dev.json
+  //   flutter build appbundle --dart-define-from-file=config/prod.json ...
+  // A build without a config file is a production build.
+  static const String environment = String.fromEnvironment(
+    'APP_ENV',
+    defaultValue: 'prod',
+  );
+  static const bool isProduction = environment == 'prod';
+
+  // Versioned API (the backend also answers at /api for older builds).
+  // Plain http only works in debug builds; release builds require https.
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://api.faithstream.sotersystems.in/api',
+    defaultValue: 'https://api.faithstream.sotersystems.in/api/v1',
   );
 
-  // Endpoints (without /api prefix since it's in baseUrl)
+  // Endpoints (relative to baseUrl)
   static const String authEndpoint = '/auth';
   static const String homeEndpoint = '/home';
   static const String songsEndpoint = '/songs';

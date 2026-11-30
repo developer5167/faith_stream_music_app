@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'config/app_config.dart';
 import 'config/app_theme.dart';
 import 'config/app_router.dart';
 import 'services/api_client.dart';
@@ -96,7 +97,10 @@ void main() async {
     debugPrint('✅ Notifications initialized');
 
     // Check connectivity for offline launch routing
-    final bool isOffline = connectivityResult == ConnectivityResult.none;
+    // connectivity_plus 6 returns a list: [none] when there is no network.
+    final bool isOffline = connectivityResult.every(
+      (r) => r == ConnectivityResult.none,
+    );
     final bool hasDownloads = downloadService.downloadCount > 0;
     final String initialRoute = isOffline ? '/offline-downloads' : '/splash';
     debugPrint(
@@ -299,6 +303,15 @@ class MyApp extends StatelessWidget {
                 theme: AppTheme.darkTheme,
                 themeMode: ThemeMode.dark,
                 routerConfig: router,
+                // Staging and dev builds say so, so they're never mistaken
+                // for the store app.
+                builder: AppConfig.isProduction
+                    ? null
+                    : (context, child) => Banner(
+                        message: AppConfig.environment.toUpperCase(),
+                        location: BannerLocation.topEnd,
+                        child: child ?? const SizedBox.shrink(),
+                      ),
               );
             },
           ),

@@ -51,3 +51,6 @@ env
 
 # local Postgres server log
 logfile
+
+# Personal build config (copy of config/dev.json with your machine's IP)
+config/local.json

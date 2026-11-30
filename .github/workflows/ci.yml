@@ -13,7 +13,7 @@ env:
   # Pinned so pubspec.lock (SDK-bundled packages) matches CI. Upgrade deliberately.
   FLUTTER_VERSION: 3.44.8
   # Analyzer infos (mostly deprecated withOpacity). May only go down; lower as they're fixed.
-  ANALYZER_INFO_MAX: 348
+  ANALYZER_INFO_MAX: 347
 
 jobs:
   test:
@@ -51,8 +51,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - name: Debug APK compiles
-        run: flutter build apk --debug
+      - name: Debug APK compiles (staging config)
+        run: flutter build apk --debug --dart-define-from-file=config/staging.json
 
   secrets:
     runs-on: ubuntu-latest
