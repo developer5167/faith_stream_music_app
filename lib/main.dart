@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 import 'config/app_config.dart';
 import 'config/app_theme.dart';
 import 'config/app_router.dart';
@@ -41,7 +42,19 @@ import 'blocs/profile/profile_event.dart';
 import 'blocs/profile/profile_state.dart';
 import 'blocs/notification/notification_bloc.dart';
 
-void main() async {
+Future<void> main() async {
+  if (AppConfig.sentryDsn.isEmpty) return _start();
+  // Reports crashes and uncaught errors. No personal data: no IP, no
+  // user details; events are tagged with the build environment.
+  await SentryFlutter.init((options) {
+    options.dsn = AppConfig.sentryDsn;
+    options.environment = AppConfig.environment;
+    options.sendDefaultPii = false;
+    options.tracesSampleRate = 0;
+  }, appRunner: _start);
+}
+
+Future<void> _start() async {
   debugPrint('🚀 App Starting...');
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -130,6 +143,7 @@ void main() async {
   } catch (e, stackTrace) {
     debugPrint('Error initializing app: $e');
     debugPrint('StackTrace: $stackTrace');
+    await Sentry.captureException(e, stackTrace: stackTrace);
     runApp(
       MaterialApp(
         home: Scaffold(

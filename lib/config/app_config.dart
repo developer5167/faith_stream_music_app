@@ -9,6 +9,9 @@ class AppConfig {
   );
   static const bool isProduction = environment == 'prod';
 
+  /// Sentry DSN for crash and error reports; empty turns reporting off.
+  static const String sentryDsn = String.fromEnvironment('SENTRY_DSN');
+
   /// Push topic for this build. Staging and production share a Firebase
   /// project, so staging broadcasts go to staging_* topics (the backend
   /// uses the same names, see faithstream-backend src/config/appEnv.js).

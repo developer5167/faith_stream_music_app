@@ -15,6 +15,11 @@ void main() {
       final c = load(env);
       expect(c['APP_ENV'], env);
       expect(c['API_BASE_URL'], endsWith('/api/v1'));
+      expect(
+        c['SENTRY_DSN'],
+        isA<String>(),
+        reason: 'empty turns error reports off',
+      );
       if (env != 'dev') {
         expect(
           c['API_BASE_URL'],
